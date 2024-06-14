@@ -1,6 +1,4 @@
-import createHttpError from "http-errors";
 import mongoose from "mongoose";
-import bcrypt from "bcrypt";
 
 const userSchema = new mongoose.Schema(
   {
@@ -13,6 +11,8 @@ const userSchema = new mongoose.Schema(
     mailId: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     confirmPassword: { type: String, required: true },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
+    adminPassword: { type: String },
   },
   { timestamps: true }
 );

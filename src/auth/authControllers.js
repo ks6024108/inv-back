@@ -1,9 +1,11 @@
 import createHttpError from "http-errors";
 import userModel from "../user/userModel.js";
 import { config } from "../config/config.js";
+import bcrypt from "bcrypt";
+import JWT from "jsonwebtoken";
 
 //register api
-const registerController = async (req, res) => {
+const registerController = async (req, res, next) => {
   try {
     const {
       name,
@@ -15,6 +17,8 @@ const registerController = async (req, res) => {
       mailId,
       password,
       confirmPassword,
+      role,
+      adminPassword,
     } = req.body;
 
     //validation
@@ -27,25 +31,35 @@ const registerController = async (req, res) => {
       !extensionNumber ||
       !mailId ||
       !password ||
-      !confirmPassword
+      !confirmPassword ||
+      !role
     ) {
       return next(createHttpError(500, "please provide all fields"));
     }
+
+    if (password !== confirmPassword) {
+      return next(
+        createHttpError(400, "password and confirm password not match")
+      );
+    }
+
     //check user
     const existing = await userModel.findOne({ mailId });
     if (existing) {
       return next(createHttpError(500, "email already exists please login"));
     }
 
-    if (password != confirmPassword) {
-      return next(
-        createHttpError(400, "password and confirm password not match")
-      );
-    }
     //hashing password
     var salt = bcrypt.genSaltSync(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
+    // Check if trying to register as an admin
+    if (role === "admin") {
+      // Check if the provided admin password matches the stored one
+      if (adminPassword !== config.adminpassword) {
+        return res.status(403).send({ message: "Invalid admin password" });
+      }
+    }
     const user = await userModel.create({
       name,
       userId,
@@ -55,14 +69,22 @@ const registerController = async (req, res) => {
       extensionNumber,
       mailId,
       password: hashedPassword,
+      confirmPassword: hashedPassword,
+    });
+
+    res.status(201).send({
+      success: true,
+      message: "successfully registered",
+      user,
     });
   } catch (error) {
+    console.log(error);
     return next(createHttpError(500, "error in register api"));
   }
 };
 
 //login api
-const loginController = async (req, res) => {
+const loginController = async (req, res, next) => {
   try {
     const { userId, password } = req.body;
 
@@ -84,11 +106,17 @@ const loginController = async (req, res) => {
     }
 
     //token
-    const token = JWT.sign({ id: user._id }, config.jwtsecret, {
-      expiresIn: "2d",
-    });
+    const token = JWT.sign(
+      { id: user._id, role: user.role },
+      config.jwtsecret,
+      {
+        expiresIn: "2d",
+      }
+    );
 
     user.password = undefined;
+    user.confirmPassword = undefined;
+
     res.status(200).send({
       success: true,
       message: "login successfully",
@@ -96,6 +124,7 @@ const loginController = async (req, res) => {
       user,
     });
   } catch (error) {
+    console.log(error);
     return next(createHttpError(500, "error in login api"));
   }
 };
