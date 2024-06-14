@@ -85,7 +85,7 @@ const loginController = async (req, res) => {
 
     //token
     const token = JWT.sign({ id: user._id }, config.jwtsecret, {
-      expiresIn: "7d",
+      expiresIn: "2d",
     });
 
     user.password = undefined;
