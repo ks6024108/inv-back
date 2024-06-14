@@ -70,6 +70,7 @@ const registerController = async (req, res, next) => {
       mailId,
       password: hashedPassword,
       confirmPassword: hashedPassword,
+      role,
     });
 
     res.status(201).send({

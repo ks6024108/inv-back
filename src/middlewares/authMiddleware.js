@@ -1,5 +1,5 @@
 import JWT from "jsonwebtoken";
-import { config } from "../config/config";
+import { config } from "../config/config.js";
 import createHttpError from "http-errors";
 
 const Auth = async (req, res, next) => {
@@ -10,7 +10,7 @@ const Auth = async (req, res, next) => {
       if (err) {
         return next(401, "un-authorize user");
       } else {
-        req.body.id = decode.id;
+        req.user = decode;
         next();
       }
     });
@@ -18,3 +18,4 @@ const Auth = async (req, res, next) => {
     return next(createHttpError(500, "please provide auth token"));
   }
 };
+export default Auth;
