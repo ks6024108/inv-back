@@ -9,6 +9,8 @@ app.use(express.json());
 
 app.use("/api/v1/user", authRoutes);
 app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/request", );
+
 
 app.use(globalErrorHandler);
 
