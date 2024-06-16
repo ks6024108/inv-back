@@ -40,9 +40,9 @@ const createRequest = async (req, res, next) => {
 //update request status (only admin)
 const updateRequestStatus = async (req, res, next) => {
   // console.log(req.user.role)
-  if (req.user.role !== "admin") {
-    return res.status(403).send({ message: "Access denied" });
-  }
+  // if (req.user.role !== "admin") {
+  //   return res.status(403).send({ message: "Access denied" });
+  // }
 
   try {
     const { requestId, status } = req.body;
@@ -72,9 +72,9 @@ const updateRequestStatus = async (req, res, next) => {
 
 //get request by status
 const getRequestByStatus = async (req, res, next) => {
-  if (req.user.role !== "admin") {
-    return res.status(403).send({ message: "Access denied" });
-  }
+  // if (req.user.role !== "admin") {
+  //   return res.status(403).send({ message: "Access denied" });
+  // }
 
   try {
     const { status } = req.query;
@@ -90,15 +90,15 @@ const getRequestByStatus = async (req, res, next) => {
 
 //get user requests
 const getUserRequests = async (req, res, next) => {
-  // console.log(req.user.id)
-  if (req.user.role !== "admin") {
-    return res.status(403).send({ message: "Access denied" });
-  }
+  // if (req.user.role !== "admin") {
+  //   return res.status(403).send({ message: "Access denied" });
+  // }
 
   try {
     const requests = await requestModel
       .find({ user: req.user.id })
       .populate("products.product");
+    // console.log(products.product);
     res.json(requests);
   } catch (error) {
     return next(createHttpError(500, "error while getting requests"));
@@ -107,9 +107,9 @@ const getUserRequests = async (req, res, next) => {
 
 //get admin dashboard status
 const getAdminDashboardStatus = async (req, res, next) => {
-  if (req.user.role !== "admin") {
-    return res.status(403).send({ message: "Access denied" });
-  }
+  // if (req.user.role !== "admin") {
+  //   return res.status(403).send({ message: "Access denied" });
+  // }
   try {
     const pendingCount = await requestModel.countDocuments({
       status: "Pending",
@@ -136,9 +136,9 @@ const getAdminDashboardStatus = async (req, res, next) => {
 
 //return request
 const returnRequest = async (req, res, next) => {
-  if (req.user.role !== "admin") {
-    return res.status(403).send({ message: "Access denied" });
-  }
+  // if (req.user.role !== "admin") {
+  //   return res.status(403).send({ message: "Access denied" });
+  // }
 
   try {
     const { requestId } = req.body;

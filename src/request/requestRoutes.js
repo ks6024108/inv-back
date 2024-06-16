@@ -8,6 +8,7 @@ import {
   returnRequest,
   updateRequestStatus,
 } from "./requestControllers.js";
+import AdminAuth from "../middlewares/adminauth.js";
 
 const router = express.Router();
 
@@ -15,18 +16,18 @@ const router = express.Router();
 router.post("/", Auth, createRequest);
 
 //update requets status
-router.put("/status", Auth, updateRequestStatus);
+router.put("/status", Auth, AdminAuth, updateRequestStatus);
 
 //get request by status
-router.get("/", Auth, getRequestByStatus);
+router.get("/", Auth, AdminAuth, getRequestByStatus);
 
 //get user requests
-router.get("/user", Auth, getUserRequests);
+router.get("/user", Auth, AdminAuth, getUserRequests);
 
 //admin dashboard status
-router.get("/admin", Auth, getAdminDashboardStatus);
+router.get("/admin", Auth, AdminAuth, getAdminDashboardStatus);
 
 //return request
-router.put("/return", Auth, returnRequest);
+router.put("/return", Auth, AdminAuth, returnRequest);
 
 export default router;

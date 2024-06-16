@@ -13,10 +13,10 @@ const getAllProducts = async (req, res, next) => {
 //add product (admin only)
 const addProduct = async (req, res, next) => {
   // console.log("Request user:", req.user);
-  if (req.user.role !== "admin") {
-    console.log(req.user.role);
-    return next(createHttpError(403, "Access denied"));
-  }
+  // if (req.user.role !== "admin") {
+  //   console.log(req.user.role);
+  //   return next(createHttpError(403, "Access denied"));
+  // }
   const { name, stock, description } = req.body;
   const product = new productModel({ name, stock, description });
   try {
@@ -29,9 +29,9 @@ const addProduct = async (req, res, next) => {
 
 //update product
 const updateProduct = async (req, res, next) => {
-  if (req.user.role !== "admin") {
-    return res.status(403).send({ message: "Access denied" });
-  }
+  // if (req.user.role !== "admin") {
+  //   return res.status(403).send({ message: "Access denied" });
+  // }
 
   try {
     const productId = req.params.id;
@@ -64,9 +64,9 @@ const updateProduct = async (req, res, next) => {
 
 //delete product
 const deleteProduct = async (req, res, next) => {
-  if (req.user.role !== "admin") {
-    return res.status(403).send({ message: "Access denied" });
-  }
+  // if (req.user.role !== "admin") {
+  //   return res.status(403).send({ message: "Access denied" });
+  // }
   try {
     await productModel.findByIdAndDelete(req.params.id);
     res.status(204).json({
