@@ -60,6 +60,7 @@ const registerController = async (req, res, next) => {
         return res.status(403).send({ message: "Invalid admin password" });
       }
     }
+
     const user = await userModel.create({
       name,
       userId,

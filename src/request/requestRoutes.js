@@ -1,5 +1,5 @@
 import express from "express";
-import Auth from "../middlewares/authMiddleware";
+import Auth from "../middlewares/authMiddleware.js";
 import {
   createRequest,
   getAdminDashboardStatus,
@@ -7,7 +7,7 @@ import {
   getUserRequests,
   returnRequest,
   updateRequestStatus,
-} from "./requestControllers";
+} from "./requestControllers.js";
 
 const router = express.Router();
 
@@ -24,9 +24,9 @@ router.get("/", Auth, getRequestByStatus);
 router.get("/user", Auth, getUserRequests);
 
 //admin dashboard status
-router.get("/status", Auth, getAdminDashboardStatus);
+router.get("/admin", Auth, getAdminDashboardStatus);
 
 //return request
-router.put("/return", Auth,returnRequest);
+router.put("/return", Auth, returnRequest);
 
 export default router;

@@ -1,11 +1,11 @@
 import createHttpError from "http-errors";
-import productModel from "../product/productModel";
+import productModel from "../product/productModel.js";
+import requestModel from "../request/requestModel.js";
 
 const createRequest = async (req, res, next) => {
   try {
     const { products } = req.body;
-    const user = req.user._id;
-
+    const user = req.user.id;
     //iterate all requested products
     for (let item of products) {
       const product = await productModel.findById(item.product);
@@ -17,7 +17,7 @@ const createRequest = async (req, res, next) => {
     }
 
     //requst for products
-    const request = new Request({ user, products });
+    const request = new requestModel({ user, products });
     await request.save();
 
     //update stock(means reduce amount of products update)
@@ -30,6 +30,7 @@ const createRequest = async (req, res, next) => {
     //response
     res.status(201).json({ message: "Request Created Successfully", request });
   } catch (error) {
+    console.log(error);
     return next(
       createHttpError(500, "error while sending request of products")
     );
@@ -45,12 +46,12 @@ const updateRequestStatus = async (req, res, next) => {
 
   try {
     const { requestId, status } = req.body;
-    const request = await Request.findById(requestId);
+    const request = await requestModel.findById(requestId);
 
     if (!request) {
       return next(createHttpError(404, "Request not found"));
     }
-    if (status === "Cancelled" && request.status !== "Cancelled") {
+    if (status === "Returned" && request.status !== "Returned") {
       //update stock back to original
       for (let item of request.products) {
         await productModel.findByIdAndUpdate(item.product, {
@@ -71,9 +72,14 @@ const updateRequestStatus = async (req, res, next) => {
 
 //get request by status
 const getRequestByStatus = async (req, res, next) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).send({ message: "Access denied" });
+  }
+
   try {
     const { status } = req.query;
-    const requests = await Request.find({ status })
+    const requests = await requestModel
+      .find({ status })
       .populate("user")
       .populate("products.product");
     res.json(requests);
@@ -84,10 +90,15 @@ const getRequestByStatus = async (req, res, next) => {
 
 //get user requests
 const getUserRequests = async (req, res, next) => {
+  // console.log(req.user.id)
+  if (req.user.role !== "admin") {
+    return res.status(403).send({ message: "Access denied" });
+  }
+
   try {
-    const requests = await Request.find({ user: req.user.id }).populate(
-      "products.product"
-    );
+    const requests = await requestModel
+      .find({ user: req.user.id })
+      .populate("products.product");
     res.json(requests);
   } catch (error) {
     return next(createHttpError(500, "error while getting requests"));
@@ -96,10 +107,19 @@ const getUserRequests = async (req, res, next) => {
 
 //get admin dashboard status
 const getAdminDashboardStatus = async (req, res, next) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).send({ message: "Access denied" });
+  }
   try {
-    const pendingCount = await Request.countDocuments({ status: "Pending" });
-    const confirmCount = await Request.countDocuments({ status: "Confirmed" });
-    const deliverCount = await Request.countDocuments({ status: "Delivered" });
+    const pendingCount = await requestModel.countDocuments({
+      status: "Pending",
+    });
+    const confirmCount = await requestModel.countDocuments({
+      status: "Confirmed",
+    });
+    const deliverCount = await requestModel.countDocuments({
+      status: "Delivered",
+    });
 
     res.json({
       message: "count of documents",
@@ -116,20 +136,26 @@ const getAdminDashboardStatus = async (req, res, next) => {
 
 //return request
 const returnRequest = async (req, res, next) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).send({ message: "Access denied" });
+  }
+
   try {
     const { requestId } = req.body;
-    // const request = await Request.findByIdAndUpdate(requestId, { status: 'Returned' }, {
-    //   new:
-    //     true
-    //   })
-    const request = await Request.findById(requestId);
+    const request = await requestModel.findById(requestId);
     if (!request) {
       return next(createHttpError(404, "Request not found"));
     }
 
+    if (request.status !== "Delivered") {
+      return next(
+        createHttpError(400, "Only delivered products can be return")
+      );
+    }
+
     //add requested amount of stocks to product
     for (let item of request.products) {
-      await Product.findByIdAndUpdate(item.product, {
+      await productModel.findByIdAndUpdate(item.product, {
         $inc: { stock: item.quantity },
       });
     }
