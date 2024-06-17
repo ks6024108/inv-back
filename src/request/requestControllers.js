@@ -1,6 +1,8 @@
 import createHttpError from "http-errors";
 import productModel from "../product/productModel.js";
 import requestModel from "../request/requestModel.js";
+import sendEmail from "../utils/sendEmail.js";
+// import crypto from 'crypto'
 
 const createRequest = async (req, res, next) => {
   try {
@@ -62,6 +64,12 @@ const updateRequestStatus = async (req, res, next) => {
 
     request.status = status;
     await request.save();
+
+    //send email notification if the status is confirmed
+    if (status === "Confirmed") {
+      const message = `Hello ${request.user.name} ,\n\nYour request has been Confirmed.\n\nBest Regards,\nMitrc`;
+      await sendEmail(request.user.mailId, "Request Confirmation", request);
+    }
     res
       .status(200)
       .json({ message: "Request status updated successfully", request });
@@ -80,8 +88,8 @@ const getRequestByStatus = async (req, res, next) => {
     const { status } = req.query;
     const requests = await requestModel
       .find({ status })
-      .populate("user")
-      .populate("products.product");
+      .populate("user", "name mailId")
+      .populate("products.product", "name");
     res.json(requests);
   } catch (error) {
     return next(createHttpError(500, "error while tracking request by status"));
