@@ -116,6 +116,12 @@ const loginController = async (req, res, next) => {
       }
     );
 
+    // Set token in cookie
+    res.cookie("token", token, {
+      httpOnly: true, // Helps to mitigate XSS attacks
+      secure: true, // Use true if using HTTPS
+      sameSite: "Strict", // Helps to mitigate CSRF attacks
+    });
     user.password = undefined;
     user.confirmPassword = undefined;
 
