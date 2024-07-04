@@ -1,13 +1,21 @@
-import userModel from "./userModel";
+// import requestModel from "../request/requestModel.js";
+// import userModel from "./userModel.js";
 
-const userProfileController = async (req, res, next) => {
-  try {
-    const userId = req.params.userId;
-    const user = await userModel.findOne({ userId });
-    res.status(200).json(user);
-  } catch (error) {
-    return next(createHttpError(500, "error in user profile api"));
-  }
-};
+// const userProfileController = async (req, res) => {
+//   const { userId } = req.user._id;
 
-export { userProfileController };
+//   try {
+//     const user = await userModel.findOne({ userId });
+//     if (!user) {
+//       return res.status(404).json({ error: "User not found" });
+//     }
+
+//     const requests = await requestModel.find({ userId });
+
+//     res.json({ user, requests });
+//   } catch (error) {
+//     res.status(500).json({ error: "Server error" });
+//   }
+// };
+
+// export { userProfileController };

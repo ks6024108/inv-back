@@ -2,16 +2,20 @@ import mongoose from "mongoose";
 
 const requestSchema = new mongoose.Schema(
   {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
+    userId: {
+      type: String,
       ref: "User",
       required: true,
     },
+    requestName: {
+      type: String,
+      required: true,
+      unique:true
+    },
     products: [
       {
-        product: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "Products",
+        name: {
+          type: String,
           required: true,
         },
         quantity: {
@@ -30,3 +34,18 @@ const requestSchema = new mongoose.Schema(
 );
 
 export default mongoose.model("Request", requestSchema);
+
+// const requestSchema = new Schema({
+//   products: [
+//     {
+//       product: { type: Schema.Types.ObjectId, ref: "Product" },
+//       quantity: Number,
+//     },
+//   ],
+//   user: { type: Schema.Types.ObjectId, ref: "User" },
+//   status: {
+//     type: String,
+//     enum: ["pending", "approved", "rejected"],
+//     default: "pending",
+//   },
+// });
