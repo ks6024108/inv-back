@@ -1,21 +1,20 @@
 import productModel from "../product/productModel.js";
 import requestModel from "../request/requestModel.js";
 
-
 //api request
 const createRequest = async (req, res, next) => {
-  const { userId, products, requestName } = req.body;
+  const { userId, products, requestName, requestDescription } = req.body;
 
   try {
     if (!userId) {
       return res.status(400).json({ error: "userId required" });
     }
     // Validate products data
-    if (!Array.isArray(products) || products.length === 0) {
-      return res
-        .status(400)
-        .json({ error: "Products array must be provided and non-empty" });
-    }
+    // if (!Array.isArray(products) || products.length === 0) {
+    //   return res
+    //     .status(400)
+    //     .json({ error: "Products array must be provided and non-empty" });
+    // }
 
     // Check if all requested products exist
     const productNames = products.map((product) => product.name);
@@ -34,6 +33,7 @@ const createRequest = async (req, res, next) => {
       requestName, // Assuming userId is stored in req.user from authMiddleware
       products,
       status: "Pending", // Default status
+      requestDescription,
     });
 
     // console.log("newRequest:", newRequest);
@@ -49,11 +49,8 @@ const createRequest = async (req, res, next) => {
   }
 };
 
-
-
 //update request status (only admin)
 const updateRequestStatus = async (req, res, next) => {
-  
   const { requestName } = req.params;
   const { status } = req.body;
 
@@ -80,7 +77,6 @@ const updateRequestStatus = async (req, res, next) => {
     // console.log(request.user.name);
     //decrease stock
     if (request.status === "Confirmed") {
-      
       for (const product of request.products) {
         const existingProduct = await productModel.findOne({
           name: product.name,
@@ -104,7 +100,6 @@ const updateRequestStatus = async (req, res, next) => {
 
 //get request by status
 const getRequestByStatus = async (req, res, next) => {
-  
   const { status } = req.params;
 
   // Valid statuses
@@ -133,8 +128,6 @@ const getUserRequests = async (req, res, next) => {
     return next(createHttpError(500, "error while getting requests"));
   }
 };
-
-
 
 //return request
 // const returnRequest = async (req, res, next) => {
@@ -241,7 +234,6 @@ const returnRequest = async (req, res, next) => {
 
     await Promise.all(updatePromises);
 
-   
     console.log("stock updated our present ");
     res.json({ message: "Request returned and stock updated successfully" });
   } catch (error) {

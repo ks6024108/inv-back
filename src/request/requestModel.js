@@ -29,9 +29,12 @@ const requestSchema = new mongoose.Schema(
       enum: ["Pending", "Confirmed", "Delivered", "Returned"],
       default: "Pending",
     },
+    requestDescription: {
+      type: String,
+      required: true,
+    },
   },
   { timestamps: true }
 );
 
 export default mongoose.model("Request", requestSchema);
-
