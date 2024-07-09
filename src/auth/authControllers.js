@@ -3,6 +3,7 @@ import userModel from "../user/userModel.js";
 import { config } from "../config/config.js";
 import bcrypt from "bcrypt";
 import JWT from "jsonwebtoken";
+// import crypto from "crypto";
 
 //register api
 const registerController = async (req, res, next) => {
@@ -104,7 +105,7 @@ const loginController = async (req, res, next) => {
     //check user password |compare password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return next(createHttpError(500, "invalid credentials"));
+      return next(createHttpError(500, "Incorrect Password"));
     }
 
     //token
@@ -125,7 +126,7 @@ const loginController = async (req, res, next) => {
     user.password = undefined;
     user.confirmPassword = undefined;
 
-    res.status(200).send({
+    res.status(200).json({
       success: true,
       message: "login successfully",
       token,
@@ -136,4 +137,42 @@ const loginController = async (req, res, next) => {
     return next(createHttpError(500, "error in login api"));
   }
 };
-export { registerController, loginController };
+
+const forgotPasswordController = async (req, res) => {
+  const { mailId } = req.body;
+  const user = await userModel.findOne({ mailId });
+  if (!user) {
+    return res.status(404).send("User not found");
+  }
+
+  const token = JWT.sign({ userId: user._id }, config.jwtsecret, {
+    expiresIn: "1h",
+  });
+  // const resetLink = `http://localhost:${PORT}/reset-password/${token}`;
+  const resetLink = `http://localhost:5173/auth/resetpassword?token=${token}`;
+
+  res.send({ resetLink });
+};
+const resetPasswordController = async (req, res) => {
+  const { token } = req.params;
+  const { newPassword } = req.body;
+
+  try {
+    const decoded = JWT.verify(token, config.jwtsecret);
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    await userModel.findByIdAndUpdate(decoded.userId, {
+      password: hashedPassword,
+    });
+    res.json({ message: " Password reset successful " });
+  } catch (error) {
+    res.status(400).json({ message: " Invalid or expired token " });
+  }
+};
+
+export {
+  registerController,
+  loginController,
+  forgotPasswordController,
+  resetPasswordController,
+};

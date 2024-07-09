@@ -1,10 +1,8 @@
-// import express from "express";
-// import { userProfileController } from "./userControllers.js";
-// import Auth from "../middlewares/authMiddleware.js";
+import express from "express";
+const router = express.Router();
+import Auth from "../middlewares/authMiddleware.js";
+import { UserInfo } from "./userControllers.js";
 
-// const router = express.Router();
+router.get("/info", Auth, UserInfo);
 
-// // Get user profile with requests
-// router.get("/profile", Auth, userProfileController);
-
-// export default router;
+export default router;

@@ -1,9 +1,6 @@
-// import createHttpError from "http-errors";
 import productModel from "../product/productModel.js";
 import requestModel from "../request/requestModel.js";
-// import userModel from "../user/userModel.js";
-// import sendEmail from "../utils/sendEmail.js";
-// import crypto from 'crypto'
+
 
 //api request
 const createRequest = async (req, res, next) => {
@@ -52,13 +49,11 @@ const createRequest = async (req, res, next) => {
   }
 };
 
+
+
 //update request status (only admin)
 const updateRequestStatus = async (req, res, next) => {
-  // console.log(req.user.role)
-  // if (req.user.role !== "admin") {
-  //   return res.status(403).send({ message: "Access denied" });
-  // }
-
+  
   const { requestName } = req.params;
   const { status } = req.body;
 
@@ -85,9 +80,7 @@ const updateRequestStatus = async (req, res, next) => {
     // console.log(request.user.name);
     //decrease stock
     if (request.status === "Confirmed") {
-      // const message = `Hello ${request.user.name} ,\n\nYour request has been Confirmed.\n\nBest Regards,\nMitrc`;
-      // await sendEmail(request.user.mailId, "Request Confirmation", request);
-      // console.log("email sent succcess");
+      
       for (const product of request.products) {
         const existingProduct = await productModel.findOne({
           name: product.name,
@@ -111,10 +104,7 @@ const updateRequestStatus = async (req, res, next) => {
 
 //get request by status
 const getRequestByStatus = async (req, res, next) => {
-  // if (req.user.role !== "admin") {
-  //   return res.status(403).send({ message: "Access denied" });
-  // }
-
+  
   const { status } = req.params;
 
   // Valid statuses
@@ -144,34 +134,7 @@ const getUserRequests = async (req, res, next) => {
   }
 };
 
-//get admin dashboard status
-// const getAdminDashboardStatus = async (req, res, next) => {
-//   // if (req.user.role !== "admin") {
-//   //   return res.status(403).send({ message: "Access denied" });
-//   // }
-//   try {
-//     const pendingCount = await requestModel.countDocuments({
-//       status: "Pending",
-//     });
-//     const confirmCount = await requestModel.countDocuments({
-//       status: "Confirmed",
-//     });
-//     const deliverCount = await requestModel.countDocuments({
-//       status: "Delivered",
-//     });
 
-//     res.json({
-//       message: "count of documents",
-//       pendingCount,
-//       confirmCount,
-//       deliverCount,
-//     });
-//   } catch (error) {
-//     return next(
-//       createHttpError(500, "error while getting info related to requests")
-//     );
-//   }
-// };
 
 //return request
 // const returnRequest = async (req, res, next) => {
@@ -278,19 +241,7 @@ const returnRequest = async (req, res, next) => {
 
     await Promise.all(updatePromises);
 
-    // // Send an email to the user about the returned request
-    // const user = await userModel.find({ userId });
-    // if (user) {
-    //   const emailContent = `
-    //     <p>Dear ${user.name},</p>
-    //     <p>Your request with the name <strong>${requestName}</strong> has been successfully returned.</p>
-    //     <p>Thank you for using our service!</p>
-    //   `;
-    //   await sendEmail(
-    //     user.email,
-    //     "Request Returned Confirmation",
-    //     emailContent
-    //   );
+   
     console.log("stock updated our present ");
     res.json({ message: "Request returned and stock updated successfully" });
   } catch (error) {
@@ -302,6 +253,5 @@ export {
   updateRequestStatus,
   getRequestByStatus,
   getUserRequests,
-  // getAdminDashboardStatus,
   returnRequest,
 };

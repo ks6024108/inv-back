@@ -2,7 +2,6 @@ import express from "express";
 import Auth from "../middlewares/authMiddleware.js";
 import {
   createRequest,
-  // getAdminDashboardStatus,
   getRequestByStatus,
   getUserRequests,
   returnRequest,
@@ -24,8 +23,6 @@ router.get("/status/:status", Auth, AdminAuth, getRequestByStatus);
 //get user requests
 router.get("/user/:userId", Auth, getUserRequests);
 
-//admin dashboard status
-// router.get("/admin", Auth, AdminAuth, getAdminDashboardStatus);
 
 //return request
 router.put("/return/:requestName/user/:userId", Auth, AdminAuth, returnRequest);

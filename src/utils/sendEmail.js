@@ -1,53 +1,37 @@
-// import createHttpError from "http-errors";
-// import nodemailer from "nodemailer";
-
-// const sendEmail = async (email, subject, text) => {
-//   try {
-//     const transporter = nodemailer.createTransport({
-//       service: "gmail",
-//       auth: {
-//         user: process.env.EMAIL_USERNAME,
-//         pass: process.env.EMAIL_PASSWORD,
-//       },
-//     });
-
-//     await transporter.sendMail({
-//       from: process.env.EMAIL_USERNAME,
-//       to: email,
-//       subject: subject,
-//       text: text,
-//     });
-//     console.log("Email sent successfully");
-//   } catch (error) {
-//     return next(createHttpError(500, "Email not sent"));
-//   }
-// };
-
-// export default sendEmail;
-
 import nodemailer from "nodemailer";
 
-const sendEmail = async (to, subject, html) => {
+const sendEmail = async (options) => {
   const transporter = nodemailer.createTransport({
-    service: "gmail",
+    service: "Gmail",
+    host: "smtp.gmail.com",
+    port: 587, // or 465 for SSL
+    secure: false,
     auth: {
-      user: "kunalsingh00523@gmail.com", // Replace with your email
-      pass: "Kunnu@123", // Replace with your email password
+      user: process.env.EMAIL_USERNAME,
+      pass: process.env.EMAIL_PASSWORD,
     },
   });
 
-  const mailOptions = {
-    from: "kunalsingh00523@gmail.com", // Replace with your email
-    to,
-    subject,
-    html,
-  };
+  // const transporter = nodemailer.createTransport({
+  //   host: "your_smtp_host",
+  //   port: 587, // or 465 for SSL
+  //   secure: false, // true for 465, false for other ports
+  //   auth: {
+  //     user: "your_email@example.com",
+  //     pass: "your_email_password",
+  //   },
+  // });
 
+  const mailOptions = {
+    from: process.env.EMAIL_FROM,
+    to: options.to,
+    subject: options.subject,
+    text: options.text,
+  };
   try {
     await transporter.sendMail(mailOptions);
-    console.log("Email sent successfully");
   } catch (error) {
-    console.error("Error sending email:", error);
+    console.log(error.message);
   }
 };
 

@@ -10,7 +10,7 @@ const requestSchema = new mongoose.Schema(
     requestName: {
       type: String,
       required: true,
-      unique:true
+      unique: true,
     },
     products: [
       {
@@ -35,17 +35,3 @@ const requestSchema = new mongoose.Schema(
 
 export default mongoose.model("Request", requestSchema);
 
-// const requestSchema = new Schema({
-//   products: [
-//     {
-//       product: { type: Schema.Types.ObjectId, ref: "Product" },
-//       quantity: Number,
-//     },
-//   ],
-//   user: { type: Schema.Types.ObjectId, ref: "User" },
-//   status: {
-//     type: String,
-//     enum: ["pending", "approved", "rejected"],
-//     default: "pending",
-//   },
-// });
