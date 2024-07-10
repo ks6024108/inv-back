@@ -58,7 +58,7 @@ const registerController = async (req, res, next) => {
     if (role === "admin") {
       // Check if the provided admin password matches the stored one
       if (adminPassword !== config.adminpassword) {
-        return res.status(403).send({ message: "Invalid admin password" });
+        return res.status(403).json({ message: "Invalid admin password" });
       }
     }
 

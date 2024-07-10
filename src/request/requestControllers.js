@@ -54,14 +54,27 @@ const updateRequestStatus = async (req, res, next) => {
   const { requestName } = req.params;
   const { status } = req.body;
 
+  // console.log("status:", status);
+  // console.log("requestName:", requestName);
   const request = await requestModel.findOne({ requestName });
   // console.log(request);
-  // Valid statuses
-  const validStatuses = ["Pending", "Confirmed", "Delivered", "Returned"];
-
-  if (!validStatuses.includes(status)) {
-    return res.status(400).json({ error: "Invalid status" });
+  if (
+    request.status === "Confirmed" ||
+    request.status === "Delivered" ||
+    request.status === "Returned"
+  ) {
+    if (status === "Confirmed") {
+      return res
+        .status(400)
+        .json({ message: "this Request is Confirmed,you can't update it" });
+    }
   }
+  // Valid statuses
+  // const validStatuses = ["Pending", "Confirmed", "Delivered", "Returned"];
+
+  // if (!validStatuses.includes(status)) {
+  //   return res.status(400).json({ message: "Invalid status" });
+  // }
 
   try {
     const requests = await requestModel.findOneAndUpdate(
@@ -69,15 +82,16 @@ const updateRequestStatus = async (req, res, next) => {
       { $set: { status, updatedAt: Date.now() } },
       { new: true }
     );
+    // console.log("requests:", requests);
 
     if (!requests) {
-      return res.status(404).json({ error: "Request not found" });
+      return res.status(404).json({ message: "Request not found" });
     }
 
     // console.log(request.user.name);
     //decrease stock
-    if (request.status === "Confirmed") {
-      for (const product of request.products) {
+    if (requests.status === "Confirmed") {
+      for (const product of requests.products) {
         const existingProduct = await productModel.findOne({
           name: product.name,
         });
@@ -85,16 +99,26 @@ const updateRequestStatus = async (req, res, next) => {
         if (!existingProduct) {
           return res
             .status(404)
-            .json({ error: `product ${product.name} not found` });
+            .json({ message: `product ${product.name} not found` });
         }
-        existingProduct.stock -= product.quantity;
+        if (
+          existingProduct.stock > product.quantity &&
+          existingProduct.stock > 0
+        ) {
+          existingProduct.stock -= product.quantity;
+        } else {
+          return res
+            .status(404)
+            .json({ message: "sorry,products are out of stock" });
+        }
+        // console.log(existingProduct);
         await existingProduct.save();
       }
       // res.status(200).json({ message });
     }
-    res.json({ message: `stock updated` });
+    res.json({ message: `status and stock updated` });
   } catch (error) {
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ message: "error in updating status of products" });
   }
 };
 
@@ -210,18 +234,28 @@ const returnRequest = async (req, res, next) => {
   try {
     // Find the request
     const request = await requestModel.findOne({ requestName, userId });
+    // console.log("Req:", request);
     if (!request) {
-      return res.status(404).json({ error: "Request not found" });
+      return res.status(404).json({ message: "Request not found" });
     }
     console.log(request);
-    // Check if the request is already returned
-    if (request.status === "Returned") {
-      return res.status(400).json({ error: "Request is already returned" });
+    //check request is delivered or not
+    if (request.status !== "Delivered") {
+      return res
+        .status(400)
+        .json({ message: "only Delivered products can be return" });
     }
+    // Check if the request is already returned
+    // if (request.status === "Returned") {
+    //   return res.status(400).json({ message: "Request is already returned" });
+    // }
 
     // Update the status to 'returned'
     request.status = "Returned";
+    // console.log("request before deleting:", request);
+    // await requestModel.findOneAndDelete({ requestName });
     await request.save();
+    // console.log("request after deleting:", request);
 
     // Update the stock of the products
     const updatePromises = request.products.map(async (product) => {
@@ -237,7 +271,7 @@ const returnRequest = async (req, res, next) => {
     console.log("stock updated our present ");
     res.json({ message: "Request returned and stock updated successfully" });
   } catch (error) {
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ message: "Server error" });
   }
 };
 export {
