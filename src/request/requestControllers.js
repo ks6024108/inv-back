@@ -2,19 +2,82 @@ import productModel from "../product/productModel.js";
 import requestModel from "../request/requestModel.js";
 
 //api request
+// const createRequest = async (req, res, next) => {
+//   const { userId, products, requestName, requestDescription } = req.body;
+//   const request = await requestModel.findOne({ requestName });
+
+//   console.log("products:", products);
+//   try {
+//     if (!userId) {
+//       return res.status(400).json({ message: "userId required" });
+//     }
+//     // Validate products data
+//     if (!Array.isArray(products) || products.length === 0) {
+//       return res
+//         .status(400)
+//         .json({ error: "Products array must be provided and non-empty" });
+//     }
+
+//     // Check if all requested products exist
+
+//     const productNames = products.map((product) => product.name);
+//     const existingProducts = await productModel.find({
+//       name: { $in: productNames },
+//     });
+
+//     if (existingProducts.length !== productNames.length) {
+//       return res
+//         .status(400)
+//         .json({ message: "One or more products do not exist" });
+//     }
+
+//     for (const product of request.products) {
+//       const existingProduct = await productModel.findOne({
+//         name: product.name,
+//       });
+//       if (existingProduct.stock < product.quantity) {
+//         return res.status(400).json({ message: "Not enough stock" });
+//       }
+//     }
+
+//     // Construct request object
+//     const newRequest = new requestModel({
+//       userId,
+//       requestName, // Assuming userId is stored in req.user from authMiddleware
+//       products,
+//       status: "Pending", // Default status
+//       requestDescription,
+//     });
+
+//     // console.log("newRequest:", newRequest);
+//     // Save request to database
+//     await newRequest.save();
+
+//     res
+//       .status(201)
+//       .json({ message: "Request created successfully", request: newRequest });
+//   } catch (error) {
+//     console.error("Error creating request:", error);
+//     res.status(500).json({ message: "can't request these products" });
+//   }
+// };
+
+//create req
+//api request
 const createRequest = async (req, res, next) => {
   const { userId, products, requestName, requestDescription } = req.body;
+  //   const request = await requestModel.findOne({ requestName });
 
   try {
     if (!userId) {
-      return res.status(400).json({ error: "userId required" });
+      return res.status(400).json({ message: "userId required" });
     }
     // Validate products data
-    // if (!Array.isArray(products) || products.length === 0) {
-    //   return res
-    //     .status(400)
-    //     .json({ error: "Products array must be provided and non-empty" });
-    // }
+    if (!Array.isArray(products) || products.length === 0) {
+      return res
+        .status(400)
+        .json({ message: "Products array must be provided and non-empty" });
+    }
 
     // Check if all requested products exist
     const productNames = products.map((product) => product.name);
@@ -25,7 +88,7 @@ const createRequest = async (req, res, next) => {
     if (existingProducts.length !== productNames.length) {
       return res
         .status(400)
-        .json({ error: "One or more products do not exist" });
+        .json({ message: "One or more products do not exist" });
     }
     // Construct request object
     const newRequest = new requestModel({
@@ -45,7 +108,7 @@ const createRequest = async (req, res, next) => {
       .json({ message: "Request created successfully", request: newRequest });
   } catch (error) {
     console.error("Error creating request:", error);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ message: "error in requesting product" });
   }
 };
 
@@ -135,6 +198,7 @@ const getRequestByStatus = async (req, res, next) => {
 
   try {
     const requests = await requestModel.find({ status });
+    // console.log(requests);
     res.json(requests);
   } catch (error) {
     res.status(500).json({ error: "Server error" });

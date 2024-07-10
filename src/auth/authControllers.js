@@ -142,7 +142,7 @@ const forgotPasswordController = async (req, res) => {
   const { mailId } = req.body;
   const user = await userModel.findOne({ mailId });
   if (!user) {
-    return res.status(404).send("User not found");
+    return res.status(404).json({ message: "User not found" });
   }
 
   const token = JWT.sign({ userId: user._id }, config.jwtsecret, {
@@ -164,7 +164,7 @@ const resetPasswordController = async (req, res) => {
     await userModel.findByIdAndUpdate(decoded.userId, {
       password: hashedPassword,
     });
-    res.json({ message: " Password reset successful " });
+    res.status(200).json({ message: " Password reset successful " });
   } catch (error) {
     res.status(400).json({ message: " Invalid or expired token " });
   }
