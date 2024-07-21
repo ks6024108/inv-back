@@ -1,5 +1,3 @@
-import JWT from "jsonwebtoken";
-import { config } from "../config/config.js";
 import createHttpError from "http-errors";
 
 const AdminAuth = async (req, res, next) => {

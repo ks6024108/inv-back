@@ -3,7 +3,6 @@ import userModel from "../user/userModel.js";
 import { config } from "../config/config.js";
 import bcrypt from "bcrypt";
 import JWT from "jsonwebtoken";
-// import crypto from "crypto";
 
 //register api
 const registerController = async (req, res, next) => {
@@ -117,12 +116,7 @@ const loginController = async (req, res, next) => {
       }
     );
 
-    // Set token in cookie
-    res.cookie("token", token, {
-      httpOnly: true, // Helps to mitigate XSS attacks
-      secure: true, // Use true if using HTTPS
-      sameSite: "Strict", // Helps to mitigate CSRF attacks
-    });
+   
     user.password = undefined;
     user.confirmPassword = undefined;
 
@@ -148,8 +142,7 @@ const forgotPasswordController = async (req, res) => {
   const token = JWT.sign({ userId: user._id }, config.jwtsecret, {
     expiresIn: "1h",
   });
-  // const resetLink = `http://localhost:${PORT}/reset-password/${token}`;
-  const resetLink = `http://localhost:5173/auth/resetpassword?token=${token}`;
+  const resetLink = `${config.frontendDomain}/auth/resetpassword?token=${token}`;
 
   res.send({ resetLink });
 };

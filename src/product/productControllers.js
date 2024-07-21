@@ -1,7 +1,6 @@
 import createHttpError from "http-errors";
 import productModel from "./productModel.js";
 
-
 const getAllProducts = async (req, res, next) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 4;
