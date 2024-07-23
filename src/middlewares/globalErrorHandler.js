@@ -4,7 +4,7 @@ const globalErrorHandler = (err, req, res, next) => {
   const statusCode = err.statusCode || 500;
   return res.status(statusCode).json({
     message: err.message,
-    errorStack: config.env === "deployment" ? err.stack : "",
+    errorStack: config.env === "development" ? err.stack : "",
   });
 };
 
